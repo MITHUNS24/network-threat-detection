@@ -181,11 +181,10 @@ with tab_overview:
 with tab_live:
     st.subheader("Live Network Traffic Capture & Threat Classification")
     st.caption(
-        "This generates **real local network traffic** (genuine TCP sockets / HTTP "
-        "requests, not pre-recorded data) against a local demo server, measures each "
-        "session's real timing/byte-count statistics, and classifies it with the "
-        "**same trained Voting Ensemble model** used by the CSV upload tab — live, "
-        "in front of you."
+        "**CONTROLLED DEMO / SIMULATION.** The generator sends local TCP/HTTP requests "
+        "to the application's loopback demo server. Some CICIDS-style flow features "
+        "are estimated from synthetic statistical profiles; this is not capture of "
+        "your laptop, Wi-Fi, router, or a production network."
     )
 
     if not model_available:
@@ -251,11 +250,9 @@ with tab_live:
    connection flood, repeated fake login attempts, HTTP requests carrying
    XSS/SQLi-style payloads, and so on — using genuine sockets and HTTP
    calls, not pre-recorded packets.
-4. For every session, **real measurements** are taken: how long the
-   connection took, how many packets/bytes were sent and received, which
-   port was targeted, and how the connection ended (completed, refused,
-   reset). These are converted into the same 78-column CICIDS-2017-style
-   feature schema the model was trained on.
+4. The flow tracker measures selected connection-level values. Other CICIDS-style
+   fields are supplemented using category-based synthetic statistical profiles;
+   this is not full packet capture or genuine 78-feature telemetry.
 5. That feature row is passed through the **exact same trained Voting
    Ensemble (Random Forest + XGBoost) model and preprocessing pipeline**
    used everywhere else in this project — not a separate or simplified
@@ -466,8 +463,8 @@ with tab_explain:
     else:
         st.subheader("Global Feature Importance (SHAP)")
         st.caption(
-            "Computed once per session on a representative sample of the analyzed "
-            "traffic and cached, per the project's performance requirements."
+            "SHAP feature importance is computed from the bundled sample flow records. "
+            "The sample source and model training provenance should be checked separately."
         )
         try:
             predictor = get_predictor()
