@@ -17,12 +17,12 @@ def render_sidebar() -> dict:
         st.markdown(
             """
             <div style="text-align:center; padding: 0.5rem 0 1rem 0;">
-                <div style="font-size: 2.2rem;">🛡️</div>
+                <div style="font-size: 2.2rem;">TS</div>
                 <div style="font-size: 1.15rem; font-weight: 700; color: #E2E8F0;">
-                    ThreatScope AI
+                    THREATSCOPE AI
                 </div>
                 <div style="font-size: 0.78rem; color: #94A3B8;">
-                    Network Traffic Monitoring &amp; Threat Identification
+                    SECURITY INTELLIGENCE
                 </div>
             </div>
             """,
@@ -35,8 +35,8 @@ def render_sidebar() -> dict:
 
         st.markdown("**System Status**")
         st.markdown(
-            f"{'🟢' if model_ready else '🔴'} Trained model: "
-            f"{'Loaded' if model_ready else 'Not found'}"
+            f"{'🟢' if model_ready else '🔴'} Model artifact: "
+            f"{'Present' if model_ready else 'Not found'}"
         )
         st.markdown(
             f"{'🟢' if metrics_ready else '🔴'} Evaluation report: "
