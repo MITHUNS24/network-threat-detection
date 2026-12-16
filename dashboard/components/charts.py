@@ -23,7 +23,7 @@ THREAT_COLORS = {
     "Web Attack": "#3B82F6",
 }
 
-PLOT_TEMPLATE = "plotly_white"
+PLOT_TEMPLATE = "plotly_dark"
 
 
 def attack_distribution_bar(predictions: pd.Series) -> go.Figure:
@@ -154,7 +154,7 @@ def feature_importance_bar(importance_df: pd.DataFrame, top_n: int = 15) -> go.F
             x=top.iloc[:, 1],
             y=top.iloc[:, 0],
             orientation="h",
-            marker_color="#6366F1",
+            marker_color="#35D7E8",
         )
     )
     fig.update_layout(
@@ -204,7 +204,7 @@ def confusion_matrix_heatmap(cm: np.ndarray, class_names: list[str]) -> go.Figur
             z=cm,
             x=class_names,
             y=class_names,
-            colorscale="Blues",
+            colorscale=[[0, "#0B1724"], [0.5, "#146477"], [1, "#35D7E8"]],
             text=cm,
             texttemplate="%{text}",
             hovertemplate="True: %{y}<br>Predicted: %{x}<br>Count: %{z}<extra></extra>",
