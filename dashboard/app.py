@@ -58,6 +58,7 @@ from dashboard.components.shap_view import (
     render_instance_explanation,
 )
 from dashboard.components.sidebar import render_sidebar
+from dashboard.components.command_center import render_command_center
 from src.config import (
     METRICS_PATH,
     SAMPLE_DATASET_PATH,
@@ -129,33 +130,49 @@ def get_metrics_report() -> dict | None:
 
 
 # --------------------------------------------------------------------------- #
-# Header
+# Premium navigation and command-center overview
 # --------------------------------------------------------------------------- #
+sidebar_options = render_sidebar()
+model_available = VOTING_MODEL_PATH.exists()
+
+from src.config import (
+    FEATURE_SELECTOR_PATH, LABEL_ENCODER_PATH, RF_MODEL_PATH,
+    SCALER_PATH, XGB_MODEL_PATH,
+)
+artifact_status = {
+    "Voting ensemble": VOTING_MODEL_PATH.exists(),
+    "Random Forest": RF_MODEL_PATH.exists(),
+    "XGBoost": XGB_MODEL_PATH.exists(),
+    "Scaler": SCALER_PATH.exists(),
+    "Label encoder": LABEL_ENCODER_PATH.exists(),
+    "Feature selector": FEATURE_SELECTOR_PATH.exists(),
+    "Evaluation report": METRICS_PATH.exists(),
+}
+
 st.markdown(
     """
-    <div class="hero">
-        <h1>🛡️ Network Traffic Monitoring &amp; Threat Identification</h1>
-        <p>Real-time, explainable, ML-powered intrusion detection built on the
-        CICIDS-2017 dataset — Random Forest + XGBoost Voting Ensemble with SHAP
-        explainability.</p>
+    <div class="hero-brand">
+      <div class="brand-mark">TS</div>
+      <div><div class="brand-name">THREATSCOPE <span style="color:#35D7E8">AI</span></div>
+      <div class="brand-sub">Network threat intelligence platform</div></div>
     </div>
     """,
     unsafe_allow_html=True,
 )
-
-sidebar_options = render_sidebar()
-
-model_available = VOTING_MODEL_PATH.exists()
-
-tab_live, tab_monitor, tab_performance, tab_explain, tab_about = st.tabs(
+tab_overview, tab_live, tab_monitor, tab_performance, tab_explain, tab_about = st.tabs(
     [
-        "🎥 Live Attack Demo",
-        "🔍 CSV Threat Monitor",
-        "📊 Model Performance",
-        "🧠 Explainability",
-        "ℹ️ About",
+        "⌂  Command Center",
+        "◎  Detection Lab",
+        "⌕  Traffic Analysis",
+        "▥  Model Intelligence",
+        "◇  Explainability",
+        "i  Platform",
     ]
 )
+
+with tab_overview:
+    metrics_report = get_metrics_report()
+    render_command_center(metrics_report, artifact_status)
 
 
 # --------------------------------------------------------------------------- #
