@@ -58,6 +58,7 @@ from dashboard.components.shap_view import (
     render_instance_explanation,
 )
 from dashboard.components.sidebar import render_sidebar
+from dashboard.components.command_center import render_command_center
 from src.config import (
     METRICS_PATH,
     SAMPLE_DATASET_PATH,
@@ -129,33 +130,49 @@ def get_metrics_report() -> dict | None:
 
 
 # --------------------------------------------------------------------------- #
-# Header
+# Premium navigation and command-center overview
 # --------------------------------------------------------------------------- #
+sidebar_options = render_sidebar()
+model_available = VOTING_MODEL_PATH.exists()
+
+from src.config import (
+    FEATURE_SELECTOR_PATH, LABEL_ENCODER_PATH, RF_MODEL_PATH,
+    SCALER_PATH, XGB_MODEL_PATH,
+)
+artifact_status = {
+    "Voting ensemble": VOTING_MODEL_PATH.exists(),
+    "Random Forest": RF_MODEL_PATH.exists(),
+    "XGBoost": XGB_MODEL_PATH.exists(),
+    "Scaler": SCALER_PATH.exists(),
+    "Label encoder": LABEL_ENCODER_PATH.exists(),
+    "Feature selector": FEATURE_SELECTOR_PATH.exists(),
+    "Evaluation report": METRICS_PATH.exists(),
+}
+
 st.markdown(
     """
-    <div class="hero">
-        <h1>🛡️ Network Traffic Monitoring &amp; Threat Identification</h1>
-        <p>Real-time, explainable, ML-powered intrusion detection built on the
-        CICIDS-2017 dataset — Random Forest + XGBoost Voting Ensemble with SHAP
-        explainability.</p>
+    <div class="hero-brand">
+      <div class="brand-mark">TS</div>
+      <div><div class="brand-name">THREATSCOPE <span style="color:#35D7E8">AI</span></div>
+      <div class="brand-sub">Network threat intelligence platform</div></div>
     </div>
     """,
     unsafe_allow_html=True,
 )
-
-sidebar_options = render_sidebar()
-
-model_available = VOTING_MODEL_PATH.exists()
-
-tab_live, tab_monitor, tab_performance, tab_explain, tab_about = st.tabs(
+tab_overview, tab_live, tab_monitor, tab_performance, tab_explain, tab_about = st.tabs(
     [
-        "🎥 Live Attack Demo",
-        "🔍 CSV Threat Monitor",
-        "📊 Model Performance",
-        "🧠 Explainability",
-        "ℹ️ About",
+        "⌂  Command Center",
+        "◎  Detection Lab",
+        "⌕  Traffic Analysis",
+        "▥  Model Intelligence",
+        "◇  Explainability",
+        "i  Platform",
     ]
 )
+
+with tab_overview:
+    metrics_report = get_metrics_report()
+    render_command_center(metrics_report, artifact_status)
 
 
 # --------------------------------------------------------------------------- #
@@ -164,11 +181,10 @@ tab_live, tab_monitor, tab_performance, tab_explain, tab_about = st.tabs(
 with tab_live:
     st.subheader("Live Network Traffic Capture & Threat Classification")
     st.caption(
-        "This generates **real local network traffic** (genuine TCP sockets / HTTP "
-        "requests, not pre-recorded data) against a local demo server, measures each "
-        "session's real timing/byte-count statistics, and classifies it with the "
-        "**same trained Voting Ensemble model** used by the CSV upload tab — live, "
-        "in front of you."
+        "**CONTROLLED DEMO / SIMULATION.** The generator sends local TCP/HTTP requests "
+        "to the application's loopback demo server. Some CICIDS-style flow features "
+        "are estimated from synthetic statistical profiles; this is not capture of "
+        "your laptop, Wi-Fi, router, or a production network."
     )
 
     if not model_available:
@@ -234,11 +250,9 @@ with tab_live:
    connection flood, repeated fake login attempts, HTTP requests carrying
    XSS/SQLi-style payloads, and so on — using genuine sockets and HTTP
    calls, not pre-recorded packets.
-4. For every session, **real measurements** are taken: how long the
-   connection took, how many packets/bytes were sent and received, which
-   port was targeted, and how the connection ended (completed, refused,
-   reset). These are converted into the same 78-column CICIDS-2017-style
-   feature schema the model was trained on.
+4. The flow tracker measures selected connection-level values. Other CICIDS-style
+   fields are supplemented using category-based synthetic statistical profiles;
+   this is not full packet capture or genuine 78-feature telemetry.
 5. That feature row is passed through the **exact same trained Voting
    Ensemble (Random Forest + XGBoost) model and preprocessing pipeline**
    used everywhere else in this project — not a separate or simplified
@@ -449,8 +463,8 @@ with tab_explain:
     else:
         st.subheader("Global Feature Importance (SHAP)")
         st.caption(
-            "Computed once per session on a representative sample of the analyzed "
-            "traffic and cached, per the project's performance requirements."
+            "SHAP feature importance is computed from the bundled sample flow records. "
+            "The sample source and model training provenance should be checked separately."
         )
         try:
             predictor = get_predictor()
