@@ -87,7 +87,8 @@ class LiveEngine:
                 return True
             self._predictor = ThreatPredictor()
             return True
-        except NetworkThreatDetectionError:
+        except Exception as exc:  # noqa: BLE001 - keep the dashboard usable on artifact/version errors
+            logger.exception("Live demo predictor could not be loaded: %s", exc)
             return False
 
     @property
